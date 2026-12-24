@@ -27,6 +27,15 @@ jobs:
           pip install seleniumbase requests
           seleniumbase install chromedriver
 
+      - name: 🔀 启动本地代理转发
+        env:
+          NODE_LINK: ${{ secrets.NODE_LINK }}
+        run: |
+          nohup python3 proxy_fwd.py > proxy_fwd.log 2>&1 &
+          sleep 2
+          curl -s -x http://127.0.0.1:1080 https://api.ipify.org || true
+          echo
+
       - name: 🚀 运行续期脚本
         env:
           EMAIL: ${{ secrets.EMAIL }}
@@ -34,7 +43,7 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           IS_PROXY: 'true'
-          PROXY_SERVER: ${{ secrets.NODE_LINK }}
+          PROXY_SERVER: http://127.0.0.1:1080
         run: |
           xvfb-run --auto-servernum python3 app.py
 
