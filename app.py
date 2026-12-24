@@ -434,9 +434,18 @@ def main():
         # 寻找外部续期按钮
         outer_renew_selector = None
         countdown_text = None
+        # 调试: 列出账单页所有按钮文本, 方便定位续期按钮
+        try:
+            btn_texts = sb.execute_script(
+                "return Array.from(document.querySelectorAll('button,a')).map(e=>e.innerText.trim()).filter(t=>t).slice(0,40)")
+            print(f"🔎 页面按钮: {btn_texts}")
+        except Exception:
+            pass
         possible_selectors = [
             'type:button("Renew free plan")',
             'button:contains("Renew free plan")',
+            'button:contains("续期")',
+            'a:contains("续期")',
             '[class*="btn btn-primary btn-sm"]',
         ]
 
@@ -450,7 +459,7 @@ def main():
                         countdown_text = match.group(1)
                         print(f"⏳ 续期冷却中, 未到续期时间: '{button_text}'")
                         break
-                    elif "Renew" in button_text:
+                    elif "Renew" in button_text or "续期" in button_text:
                         outer_renew_selector = selector
                         print(f"✅ 续期按钮可用: '{button_text}'")
                         break
